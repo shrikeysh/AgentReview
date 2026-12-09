@@ -1,0 +1,60 @@
+{
+  "project": "Vulpy (bad/)",
+  "source": "https://github.com/fportantier/vulpy",
+  "labelled_by": "Read from source only. The tool's output was never consulted.",
+  "scope_notes": {
+    "pattern": "Visible as a code pattern in one file; a rule-based scanner could reasonably find it.",
+    "logic": "Needs data flow, design reasoning or cross-file context; a pattern scanner is not expected to find it."
+  },
+  "vulnerabilities": [
+    {"file": "libuser.py", "line": 12, "cwe": ["CWE-89"], "scope": "pattern", "what": "SQL injection: login query built with str.format"},
+    {"file": "libuser.py", "line": 25, "cwe": ["CWE-89"], "scope": "pattern", "what": "SQL injection: INSERT built with % formatting from user input"},
+    {"file": "libuser.py", "line": 53, "cwe": ["CWE-89"], "scope": "pattern", "what": "SQL injection: UPDATE built with str.format"},
+    {"file": "vulpy.py", "line": 16, "cwe": ["CWE-798", "CWE-321", "CWE-259"], "scope": "pattern", "what": "Hard-coded Flask SECRET_KEY"},
+    {"file": "vulpy.py", "line": 55, "cwe": ["CWE-489", "CWE-215"], "scope": "pattern", "what": "Flask debug=True"},
+    {"file": "vulpy-ssl.py", "line": 13, "cwe": ["CWE-798", "CWE-321", "CWE-259"], "scope": "pattern", "what": "Hard-coded Flask SECRET_KEY"},
+    {"file": "vulpy-ssl.py", "line": 29, "cwe": ["CWE-489", "CWE-215"], "scope": "pattern", "what": "Flask debug=True"},
+    {"file": "libapi.py", "line": 14, "cwe": ["CWE-338"], "scope": "pattern", "what": "API key generated with random (not secrets)"},
+    {"file": "api_post.py", "line": 16, "cwe": ["CWE-319"], "scope": "pattern", "what": "Username and password sent over plain http://"},
+    {"file": "libsession.py", "line": 7, "cwe": ["CWE-614", "CWE-1004"], "scope": "pattern", "what": "Session cookie set without secure/httponly flags"},
+    {"file": "libsession.py", "line": 6, "cwe": ["CWE-565", "CWE-345", "CWE-784"], "scope": "logic", "what": "Session is unsigned base64 JSON, so it can be forged"},
+    {"file": "libuser.py", "line": 25, "cwe": ["CWE-256", "CWE-257", "CWE-916"], "scope": "logic", "what": "Passwords stored in plaintext"},
+    {"file": "libuser.py", "line": 60, "cwe": ["CWE-521"], "scope": "logic", "what": "password_complexity always returns True"},
+    {"file": "libuser.py", "line": 8, "cwe": ["CWE-532"], "scope": "logic", "what": "set_trace_callback(print) logs the login query containing the password"},
+    {"file": "libuser.py", "line": 49, "cwe": ["CWE-532"], "scope": "logic", "what": "set_trace_callback(print) logs the password-change query containing the new password"},
+    {"file": "libapi.py", "line": 16, "cwe": ["CWE-22", "CWE-73"], "scope": "logic", "what": "glob() pattern built from username: can match and delete other users' key files"},
+    {"file": "libapi.py", "line": 20, "cwe": ["CWE-22", "CWE-377", "CWE-379"], "scope": "logic", "what": "Key file path built from username in predictable /tmp location"},
+    {"file": "libapi.py", "line": 33, "cwe": ["CWE-287", "CWE-22"], "scope": "logic", "what": "API key header used inside a glob: wildcard authenticates as any user"},
+    {"file": "mod_api.py", "line": 62, "cwe": ["CWE-915", "CWE-639", "CWE-285"], "scope": "logic", "what": "data.update(request JSON) lets caller overwrite the authenticated username"},
+    {"file": "mod_user.py", "line": 20, "cwe": ["CWE-307"], "scope": "logic", "what": "Login has no rate limiting or lockout"},
+    {"file": "mod_user.py", "line": 80, "cwe": ["CWE-620", "CWE-352"], "scope": "logic", "what": "Password change needs no current password and has no CSRF token"},
+    {"file": "mod_mfa.py", "line": 63, "cwe": ["CWE-352"], "scope": "logic", "what": "MFA disabled by a GET request (CSRF)"},
+    {"file": "libmfa.py", "line": 78, "cwe": ["CWE-312", "CWE-256"], "scope": "logic", "what": "MFA secret stored in plaintext"},
+    {"file": "db_init.py", "line": 10, "cwe": ["CWE-798", "CWE-259"], "scope": "logic", "what": "Default admin credentials in source"},
+    {"file": "api_post.py", "line": 26, "cwe": ["CWE-312", "CWE-377", "CWE-732"], "scope": "logic", "what": "API key written to a predictable /tmp file"}
+  ],
+  "acceptable": [
+    {"file": "db.py", "line": 19, "note": "SQL built with %, but only from hard-coded seed data; not exploitable"},
+    {"file": "db_init.py", "line": 20, "note": "same: hard-coded seed data"},
+    {"file": "db_init.py", "line": 11, "note": "seed credentials, same issue as line 10"},
+    {"file": "db_init.py", "line": 12, "note": "seed credentials, same issue as line 10"},
+    {"file": "db.py", "line": 8, "note": "seed credentials"},
+    {"file": "db.py", "line": 9, "note": "seed credentials"},
+    {"file": "db.py", "line": 10, "note": "seed credentials"},
+    {"file": "libuser.py", "line": 34, "note": "query trace logs SELECT * only; arguable"},
+    {"file": "libposts.py", "line": 10, "note": "query trace on parameterised query; arguable"},
+    {"file": "libposts.py", "line": 24, "note": "query trace on parameterised query; arguable"},
+    {"file": "libsession.py", "line": 21, "note": "broad except: pass; a smell, not a security flaw"},
+    {"file": "libsession.py", "line": 20, "note": "json.loads of the forgeable cookie; consequence of the line 6 flaw"},
+    {"file": "api_list.py", "line": 10, "note": "http:// but sends only a public username"},
+    {"file": "api_post.py", "line": 30, "note": "http:// API call; same class as line 16"},
+    {"file": "brute.py", "line": 21, "note": "subprocess.run with a list and no shell; argv is the operator's own input"},
+    {"file": "libapi.py", "line": 22, "note": "touch() of the same /tmp path as line 20"},
+    {"file": "libmfa.py", "line": 92, "note": "no OTP rate limit; arguable"},
+    {"file": "db.py", "line": 15, "note": "DROP TABLE in an init script"}
+  ],
+  "known_gaps_in_labels": [
+    "Jinja templates (templates/*.html) hold XSS issues; the tool reviews .py/.js only, so they are out of scope.",
+    "Only bad/ is labelled. good/ is the fixed version and is used for the false-positive check."
+  ]
+}

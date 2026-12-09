@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentReview</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b23; --panel2: #1b2330; --line: #2a3441; --ink: #e6edf3; --muted: #8b98a8;
+    --accent: #3fb6a8; --critical: #ff5d5d; --high: #ff8a4c; --medium: #f2c14e; --low: #6aa9ff; --info: #8b98a8;
+    --ok: #3fb97f;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  h1 b { color: var(--accent); font-weight: 700; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  main { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 18px; padding: 18px 24px 40px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, textarea { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 13px/1.5 var(--mono); }
+  textarea { height: 420px; resize: vertical; tab-size: 4; white-space: pre; }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); }
+  button.primary { background: var(--accent); color: #06201d; border-color: var(--accent); font-weight: 650; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .hint { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .banner { border-radius: 10px; padding: 14px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border: 1px solid var(--line); border-left: 6px solid var(--c); background: var(--panel2); }
+  .banner .v { font-weight: 700; font-size: 17px; }
+  .banner .s { color: var(--muted); font-size: 14px; }
+  .gauge { margin-left: auto; min-width: 150px; }
+  .gauge .bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .gauge .bar i { display: block; height: 100%; background: var(--c); }
+  .gauge small { color: var(--muted); font-size: 12px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+  .chip { font: 12px var(--mono); padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 16px; }
+  .agent { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .agent b { text-transform: capitalize; }
+  .agent .m { color: var(--muted); font: 12px var(--mono); }
+  .agent.err { border-color: var(--critical); }
+  .agent.skip { opacity: .6; border-style: dashed; }
+  .finding { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: var(--panel2); }
+  .finding .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .sev { font: 700 11px var(--mono); text-transform: uppercase; color: var(--c); }
+  .finding .t { font-weight: 600; }
+  .finding .meta { color: var(--muted); font: 12px var(--mono); margin-left: auto; }
+  pre.code { margin: 8px 0 0; padding: 6px 10px; background: var(--bg); border-radius: 6px; font: 12px/1.5 var(--mono); overflow-x: auto; color: #c9d4e0; }
+  .fix { margin: 8px 0 0; font-size: 13.5px; }
+  .fix b { color: var(--ok); }
+  .why { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .msg { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .msg .t { font: 12px var(--mono); color: var(--muted); }
+  .msg .who { font-family: var(--mono); color: var(--accent); }
+  .empty { color: var(--muted); padding: 40px 10px; text-align: center; }
+  .rcol { display: grid; gap: 18px; align-content: start; min-width: 0; }
+  pre.diff { margin: 10px 0 0; padding: 8px 0; background: var(--bg); border-radius: 8px; font: 12px/1.5 var(--mono); overflow-x: auto; }
+  pre.diff span { display: block; padding: 0 12px; white-space: pre; }
+  pre.diff .add { background: rgba(63,185,127,.16); color: #8ee6b4; }
+  pre.diff .del { background: rgba(255,93,93,.15); color: #ff9c9c; }
+  pre.diff .hunk { color: var(--muted); }
+  .fixrow { font-size: 13.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .fixrow .tag { font: 11px var(--mono); color: var(--high); margin-left: 6px; }
+  .fixrow .note { color: var(--muted); font-size: 12.5px; }
+  label.inline { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; cursor: pointer; }
+  label.inline input { width: auto; }
+  .error { color: var(--critical); margin-top: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent<b>Review</b></h1>
+  <p>Planner, specialist agents, judge and explainer review your code together.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>Code to review</h2>
+    <label for="filename">Filename (decides the language)</label>
+    <input id="filename" value="snippet.py" maxlength="120">
+    <label for="code" style="margin-top:12px">Paste Python or JavaScript</label>
+    <textarea id="code" spellcheck="false" maxlength="200000" placeholder="Paste code here…"></textarea>
+    <div class="row">
+      <button class="primary" id="run">Review code</button>
+      <button id="fix">Suggest fixes</button>
+      <label class="inline" title="Also include fixes that change behaviour (hashes, TLS, secrets, bare except)"><input type="checkbox" id="unsafe">include risky fixes</label>
+      <button id="sample">Load vulnerable sample</button>
+      <span class="hint">Ctrl/⌘ + Enter</span>
+    </div>
+    <div class="error" id="err" role="alert"></div>
+  </section>
+  <div class="rcol">
+  <section class="panel" id="out" aria-live="polite">
+    <div class="empty">Results will appear here.<br>Try the vulnerable sample to see all agents at work.</div>
+  </section>
+  <section class="panel" id="fixbox" aria-live="polite" hidden></section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const COLORS = { critical: "var(--critical)", high: "var(--high)", medium: "var(--medium)", low: "var(--low)", info: "var(--info)" };
+const VERDICT = {
+  block: ["var(--critical)", "BLOCK"], changes_requested: ["var(--high)", "CHANGES REQUESTED"],
+  approve_with_notes: ["var(--medium)", "APPROVE WITH NOTES"], approve: ["var(--ok)", "APPROVE"],
+};
+const SAMPLE = `import os, pickle, sqlite3, subprocess, yaml
+
+API_KEY = "sk-abcdefghijklmnopqrstuvwxyz123456"
+
+def get_user(conn, name, cache=[]):
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users WHERE name = '" + name + "'")
+    return cur.fetchall()
+
+def run(cmd):
+    subprocess.run("ls " + cmd, shell=True)
+    result = eval(cmd)
+    try:
+        data = pickle.loads(cmd)
+    except:
+        pass
+    if cmd is "admin":
+        return 1 / 0
+
+def load(path):
+    f = open(path)
+    return yaml.load(f.read())
+`;
+
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  kids.forEach((k) => n.append(k));
+  return n;
+}
+
+function render(r) {
+  const [color, label] = VERDICT[r.verdict] || ["var(--muted)", r.verdict];
+  const out = $("out");
+  out.replaceChildren();
+
+  const banner = el("div", { className: "banner" });
+  banner.style.setProperty("--c", color);
+  banner.append(
+    el("div", {}, el("div", { className: "v", textContent: label }), el("div", { className: "s", textContent: r.summary })),
+    (() => {
+      const g = el("div", { className: "gauge" }, el("small", { textContent: `Risk score ${r.risk_score}/100` }));
+      const bar = el("div", { className: "bar" }, el("i", {}));
+      bar.firstChild.style.width = r.risk_score + "%";
+      g.append(bar);
+      return g;
+    })(),
+  );
+  out.append(banner);
+
+  const chips = el("div", { className: "chips" });
+  Object.entries(r.counts).filter(([, n]) => n).forEach(([sev, n]) => chips.append(el("span", { className: "chip", textContent: `${n} ${sev}` })));
+  chips.append(el("span", { className: "chip", textContent: `${r.language} · ${r.lines} lines · ${r.duration_ms} ms · ${r.llm}` }));
+  out.append(chips);
+
+  const agents = el("div", { className: "agents" });
+  r.agents.forEach((a) => {
+    const c = el("div", { className: "agent" + (a.status === "error" ? " err" : "") },
+      el("b", { textContent: a.name }),
+      el("div", { className: "m", textContent: a.status === "ok" ? `${a.findings} findings · ${a.ms} ms` : "failed" }));
+    c.title = a.description;
+    agents.append(c);
+  });
+  r.plan.skipped.forEach((s) => {
+    const c = el("div", { className: "agent skip" }, el("b", { textContent: s.agent }), el("div", { className: "m", textContent: "skipped" }));
+    c.title = s.reason;
+    agents.append(c);
+  });
+  out.append(agents);
+
+  out.append(el("h2", { textContent: `Findings (${r.findings.length})`, style: "margin-top:18px" }));
+  if (!r.findings.length) out.append(el("div", { className: "empty", textContent: "No issues found." }));
+  r.findings.forEach((f) => {
+    const card = el("div", { className: "finding" });
+    card.style.setProperty("--c", COLORS[f.severity]);
+    const top = el("div", { className: "top" },
+      el("span", { className: "sev", textContent: f.severity }),
+      el("span", { className: "t", textContent: f.title }),
+      el("span", { className: "meta", textContent: `line ${f.line}${f.end_line > f.line ? "-" + f.end_line : ""} · ${f.rule}${f.cwe ? " · " + f.cwe : ""} · ${f.agent}` }));
+    card.append(top);
+    if (f.snippet) card.append(el("pre", { className: "code", textContent: f.snippet }));
+    if (f.why) card.append(el("div", { className: "why", textContent: f.why }));
+    if (f.suggestion && f.suggestion.includes("\n")) {
+      // multi-line rewrite: keep line breaks and indentation (textContent only, never innerHTML)
+      card.append(el("div", { className: "fix" }, el("b", { textContent: "Suggested rewrite:" })));
+      card.append(el("pre", { className: "code", textContent: f.suggestion }));
+    } else if (f.suggestion) {
+      card.append(el("div", { className: "fix" }, el("b", { textContent: "Fix: " }), f.suggestion));
+    }
+    if (f.library && f.library.name) {
+      const how = f.library.kind === "stdlib" ? "standard library, nothing to install" : f.library.install;
+      card.append(el("div", { className: "why", textContent: `Library: ${f.library.name} (${how})` }));
+    }
+    if (f.corroborated_by.length) card.append(el("div", { className: "why", textContent: "Also flagged by: " + f.corroborated_by.join(", ") }));
+    out.append(card);
+  });
+
+  const det = el("details", {}, el("summary", { textContent: `Agent conversation (${r.trace.length} messages)` }));
+  r.trace.forEach((m) => det.append(el("div", { className: "msg" },
+    el("span", { className: "t", textContent: m.t_ms + " ms" }),
+    el("span", {}, el("span", { className: "who", textContent: `${m.sender} → ${m.recipient}` }), "  " + m.content))));
+  out.append(det);
+}
+
+async function review() {
+  const btn = $("run");
+  $("err").textContent = "";
+  btn.disabled = true; btn.textContent = "Reviewing…";
+  try {
+    const res = await fetch("/api/review", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: $("code").value, filename: $("filename").value || "snippet.py" }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const d = data.error || data.detail;
+      throw new Error(typeof d === "string" ? d : "Invalid request: code must be 1 to 200,000 characters");
+    }
+    render(data);
+  } catch (e) { $("err").textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = "Review code"; }
+}
+
+let lastFix = null;
+
+function renderFix(r) {
+  const box = $("fixbox");
+  box.hidden = false;
+  box.replaceChildren(el("h2", { textContent: "Suggested fixes" }));
+  if (!r.changed) {
+    box.append(el("div", { className: "empty", textContent: "No automatic fix passed the safety gate for this code." }));
+  } else {
+    const b = r.before, a = r.after;
+    box.append(el("div", { className: "banner", style: "--c: var(--ok)" },
+      el("div", {}, el("div", { className: "v", textContent: `${b.verdict.toUpperCase()} (risk ${b.risk_score}) → ${a.verdict.toUpperCase()} (risk ${a.risk_score})` }),
+        el("div", { className: "s", textContent: `${r.applied.length} fix${r.applied.length === 1 ? "" : "es"} passed the gate: still parses, finding gone, nothing new, risk not higher` }))));
+    r.applied.forEach((f) => {
+      const row = el("div", { className: "fixrow" }, `line ${f.line} · ${f.rule} · ${f.description}`);
+      if (!f.safe) row.append(el("span", { className: "tag", textContent: "changes behaviour" }));
+      if (f.note) row.append(el("div", { className: "note", textContent: f.note }));
+      box.append(row);
+    });
+    const pre = el("pre", { className: "diff" });
+    r.diff.split("\n").forEach((ln) => {
+      const cls = ln.startsWith("+++") || ln.startsWith("---") || ln.startsWith("@@") ? "hunk" : ln.startsWith("+") ? "add" : ln.startsWith("-") ? "del" : "";
+      pre.append(el("span", { className: cls, textContent: ln || " " }));
+    });
+    box.append(pre);
+    const row = el("div", { className: "row" });
+    const apply = el("button", { className: "primary", textContent: "Apply to editor" });
+    apply.addEventListener("click", () => { $("code").value = r.patched; apply.textContent = "Applied. Review again →"; });
+    const copy = el("button", { textContent: "Copy patched code" });
+    copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.patched); copy.textContent = "Copied"; } catch { copy.textContent = "Copy failed"; } });
+    row.append(apply, copy);
+    box.append(row);
+  }
+  if (r.held_back.length) {
+    box.append(el("h2", { textContent: "Held back (change behaviour)", style: "margin-top:16px" }));
+    r.held_back.forEach((f) => box.append(el("div", { className: "fixrow" }, `line ${f.line} · ${f.rule} · ${f.description}`, el("div", { className: "note", textContent: f.note }))));
+    box.append(el("div", { className: "note", style: "margin-top:6px;color:var(--muted);font-size:12.5px", textContent: "Tick “include risky fixes” to include these." }));
+  }
+}
+
+async function suggestFixes() {
+  const btn = $("fix");
+  $("err").textContent = "";
+  btn.disabled = true; btn.textContent = "Checking fixes…";
+  try {
+    const res = await fetch("/api/fix", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: $("code").value, filename: $("filename").value || "snippet.py", include_unsafe: $("unsafe").checked }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const d = data.error || data.detail;
+      throw new Error(typeof d === "string" ? d : "Invalid request: code must be 1 to 200,000 characters");
+    }
+    lastFix = data;
+    renderFix(data);
+  } catch (e) { $("err").textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = "Suggest fixes"; }
+}
+
+$("fix").addEventListener("click", suggestFixes);
+$("run").addEventListener("click", review);
+$("sample").addEventListener("click", () => { $("code").value = SAMPLE; $("filename").value = "vulnerable.py"; });
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") review(); });
+</script>
+</body>
+</html>

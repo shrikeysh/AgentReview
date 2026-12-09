@@ -1,0 +1,255 @@
+{
+  "tp": 5,
+  "fp": 0,
+  "fn": 20,
+  "ignored_acceptable": 2,
+  "precision": 1.0,
+  "recall": 0.2,
+  "f1": 0.333,
+  "by_scope": {
+    "logic": {
+      "found": 0,
+      "total": 15,
+      "recall": 0.0
+    },
+    "pattern": {
+      "found": 5,
+      "total": 10,
+      "recall": 0.5
+    }
+  },
+  "missed": [
+    {
+      "file": "vulpy.py",
+      "line": 16,
+      "cwe": [
+        "CWE-798",
+        "CWE-321",
+        "CWE-259"
+      ],
+      "scope": "pattern",
+      "what": "Hard-coded Flask SECRET_KEY"
+    },
+    {
+      "file": "vulpy-ssl.py",
+      "line": 13,
+      "cwe": [
+        "CWE-798",
+        "CWE-321",
+        "CWE-259"
+      ],
+      "scope": "pattern",
+      "what": "Hard-coded Flask SECRET_KEY"
+    },
+    {
+      "file": "libapi.py",
+      "line": 14,
+      "cwe": [
+        "CWE-338"
+      ],
+      "scope": "pattern",
+      "what": "API key generated with random (not secrets)"
+    },
+    {
+      "file": "api_post.py",
+      "line": 16,
+      "cwe": [
+        "CWE-319"
+      ],
+      "scope": "pattern",
+      "what": "Username and password sent over plain http://"
+    },
+    {
+      "file": "libsession.py",
+      "line": 7,
+      "cwe": [
+        "CWE-614",
+        "CWE-1004"
+      ],
+      "scope": "pattern",
+      "what": "Session cookie set without secure/httponly flags"
+    },
+    {
+      "file": "libsession.py",
+      "line": 6,
+      "cwe": [
+        "CWE-565",
+        "CWE-345",
+        "CWE-784"
+      ],
+      "scope": "logic",
+      "what": "Session is unsigned base64 JSON, so it can be forged"
+    },
+    {
+      "file": "libuser.py",
+      "line": 25,
+      "cwe": [
+        "CWE-256",
+        "CWE-257",
+        "CWE-916"
+      ],
+      "scope": "logic",
+      "what": "Passwords stored in plaintext"
+    },
+    {
+      "file": "libuser.py",
+      "line": 60,
+      "cwe": [
+        "CWE-521"
+      ],
+      "scope": "logic",
+      "what": "password_complexity always returns True"
+    },
+    {
+      "file": "libuser.py",
+      "line": 8,
+      "cwe": [
+        "CWE-532"
+      ],
+      "scope": "logic",
+      "what": "set_trace_callback(print) logs the login query containing the password"
+    },
+    {
+      "file": "libuser.py",
+      "line": 49,
+      "cwe": [
+        "CWE-532"
+      ],
+      "scope": "logic",
+      "what": "set_trace_callback(print) logs the password-change query containing the new password"
+    },
+    {
+      "file": "libapi.py",
+      "line": 16,
+      "cwe": [
+        "CWE-22",
+        "CWE-73"
+      ],
+      "scope": "logic",
+      "what": "glob() pattern built from username: can match and delete other users' key files"
+    },
+    {
+      "file": "libapi.py",
+      "line": 20,
+      "cwe": [
+        "CWE-22",
+        "CWE-377",
+        "CWE-379"
+      ],
+      "scope": "logic",
+      "what": "Key file path built from username in predictable /tmp location"
+    },
+    {
+      "file": "libapi.py",
+      "line": 33,
+      "cwe": [
+        "CWE-287",
+        "CWE-22"
+      ],
+      "scope": "logic",
+      "what": "API key header used inside a glob: wildcard authenticates as any user"
+    },
+    {
+      "file": "mod_api.py",
+      "line": 62,
+      "cwe": [
+        "CWE-915",
+        "CWE-639",
+        "CWE-285"
+      ],
+      "scope": "logic",
+      "what": "data.update(request JSON) lets caller overwrite the authenticated username"
+    },
+    {
+      "file": "mod_user.py",
+      "line": 20,
+      "cwe": [
+        "CWE-307"
+      ],
+      "scope": "logic",
+      "what": "Login has no rate limiting or lockout"
+    },
+    {
+      "file": "mod_user.py",
+      "line": 80,
+      "cwe": [
+        "CWE-620",
+        "CWE-352"
+      ],
+      "scope": "logic",
+      "what": "Password change needs no current password and has no CSRF token"
+    },
+    {
+      "file": "mod_mfa.py",
+      "line": 63,
+      "cwe": [
+        "CWE-352"
+      ],
+      "scope": "logic",
+      "what": "MFA disabled by a GET request (CSRF)"
+    },
+    {
+      "file": "libmfa.py",
+      "line": 78,
+      "cwe": [
+        "CWE-312",
+        "CWE-256"
+      ],
+      "scope": "logic",
+      "what": "MFA secret stored in plaintext"
+    },
+    {
+      "file": "db_init.py",
+      "line": 10,
+      "cwe": [
+        "CWE-798",
+        "CWE-259"
+      ],
+      "scope": "logic",
+      "what": "Default admin credentials in source"
+    },
+    {
+      "file": "api_post.py",
+      "line": 26,
+      "cwe": [
+        "CWE-312",
+        "CWE-377",
+        "CWE-732"
+      ],
+      "scope": "logic",
+      "what": "API key written to a predictable /tmp file"
+    }
+  ],
+  "false_positives": [],
+  "near_misses": [
+    {
+      "label": {
+        "file": "libuser.py",
+        "line": 25,
+        "cwe": [
+          "CWE-256",
+          "CWE-257",
+          "CWE-916"
+        ],
+        "scope": "logic",
+        "what": "Passwords stored in plaintext"
+      },
+      "finding": {
+        "agent": "security",
+        "rule": "SEC004",
+        "severity": "high",
+        "line": 25,
+        "title": "SQL query built with string formatting",
+        "detail": "Query text is assembled from variables.",
+        "snippet": "c.execute(\"INSERT INTO users (username, password, failures, mfa_enabled, mfa_secret) VALUES ('%s', '%s', '%d', '%d', '%s')\" %(username, password, 0, 0, ''))",
+        "confidence": 0.9,
+        "cwe": "CWE-89",
+        "why": "String-built SQL lets attackers change the query structure (SQL injection).",
+        "suggestion": "Use parameterised queries, e.g. cursor.execute('SELECT ... WHERE id = ?', (user_id,)).",
+        "corroborated_by": [],
+        "end_line": 0,
+        "library": {}
+      }
+    }
+  ]
+}
